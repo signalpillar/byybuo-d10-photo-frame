@@ -10,7 +10,9 @@ These steps only read information from the frame.
 
 1. Connect the frame to its own power adapter.
 2. Connect the frame to the Mac with the data cable.
-3. On the frame, open Settings → About → Beta Program → ADB Access, and set it to on.
+3. Turn ADB on:
+   - With the Photo Frame app, touch the screen, then touch **Connect to Mac**.
+   - With Frameo, open Settings → About → Beta Program → ADB Access, and set it to on.
 
 ## If the frame does not connect
 
