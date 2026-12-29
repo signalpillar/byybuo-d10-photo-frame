@@ -25,6 +25,7 @@ Run each cell from the project folder with `runme run <name>`.
 | [Check](docs/check.md) | Find the reported adware and root access | No |
 | [Back up](docs/backup.md) | Copy the system partitions to the Mac | No |
 | [Disable packages](docs/packages.md) | Stop the adware loader and Bluetooth without deleting them | Yes, with an undo step |
+| [Turn Wi-Fi off](docs/wifi.md) | Keep the frame off every network | Yes, with an undo step |
 | [Copy photos](docs/photos.md) | Send photos over USB, without a network | Adds photos only |
 
 The indicators come from a [public report on one D10 unit](https://github.com/michaelowens/photo-frame-dashboard/blob/9da6ff69e0ef58f871ab276b0fe6a03980869860/docs/byybuo-d10-sc8830.md).

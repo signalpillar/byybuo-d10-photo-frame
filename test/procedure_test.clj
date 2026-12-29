@@ -3,7 +3,8 @@
   (:require [backup]
             [clojure.test :refer [deftest is run-tests]]
             [packages]
-            [photos]))
+            [photos]
+            [wifi]))
 
 (deftest partitions
   (is (= [{:name "boot" :device "mmcblk0p16" :bytes 19922944}]
@@ -37,6 +38,11 @@
 (deftest photo-names
   (is (= "my-photo-1-abcdef12.jpg" (photos/frame-name "/a/My Photo (1).JPEG" "abcdef1234")))
   (is (= "photo-abcdef12.jpg" (photos/frame-name "/a/фото.png" "abcdef1234"))))
+
+(deftest wifi-state
+  (is (wifi/off? (wifi/parse-state "setting=0\r\nWi-Fi is disabled\r\n")))
+  (is (not (wifi/off? (wifi/parse-state "setting=2\nWi-Fi is enabled\nwifi 1 1 1 1 x b S /system/bin/wpa_supplicant\n"))))
+  (is (not (wifi/off? (wifi/parse-state nil))) "no answer from the frame"))
 
 (let [{:keys [fail error]} (run-tests 'procedure-test)]
   (System/exit (if (zero? (+ fail error)) 0 1)))
