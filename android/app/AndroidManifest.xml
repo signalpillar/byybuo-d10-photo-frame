@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="local.photoframe" android:versionCode="3" android:versionName="1.2">
+    package="local.photoframe" android:versionCode="4" android:versionName="1.3">
     <!-- The frame has Android 6.0. With target 22, Android grants all permissions at the install. -->
     <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="22" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -30,6 +30,12 @@
         </activity-alias>
         <!-- An alarm calls this at the time limit, even if the app is not running. -->
         <receiver android:name=".StopReceiver" android:exported="false" />
+        <receiver android:name=".WifiGuard" android:exported="true">
+            <intent-filter>
+                <action android:name="android.net.wifi.WIFI_STATE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         <service android:name=".ReturnButton" android:exported="false" />
         <receiver android:name=".ReturnButton$Boot" android:exported="true">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /></intent-filter>

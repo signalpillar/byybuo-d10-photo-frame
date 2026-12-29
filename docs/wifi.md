@@ -7,6 +7,10 @@ cwd: ..
 The frame must stay off every network, because it still has open root access.
 [Connect the frame](check.md#connect-the-frame) with ADB Access on before you run these steps.
 
+> [!TIP]
+> The [Photo Frame app](app.md) keeps Wi-Fi off automatically.
+> You need these steps only if the app is not on the frame.
+
 ## 1. Turn Wi-Fi off
 
 ```sh {"name":"wifi-disable"}
@@ -41,6 +45,8 @@ mise exec -- bb scripts/wifi.clj status
 > Do not enter a Wi-Fi password on the frame.
 
 ## Undo
+
+This step has no effect while the Photo Frame app is on the frame.
 
 ```sh {"name":"wifi-enable"}
 mise exec -- bb scripts/wifi.clj enable

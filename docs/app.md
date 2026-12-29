@@ -34,6 +34,7 @@ The frame has no Back or Home button.
 | Item | Protection |
 | --- | --- |
 | Wi-Fi network | Is on only during a session. It has a random password and no internet route. |
+| Normal Wi-Fi | The app turns it off each time that Android or another app turns it on. |
 | Upload page | Needs a PIN that is new for each session. After 10 wrong PINs, the session stops. |
 | Photos | The phone sends a smaller copy without location data. The frame makes a new JPEG from it. |
 | Files | The page can read and delete only photos directly in `DCIM`. |
