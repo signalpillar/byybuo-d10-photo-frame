@@ -12,6 +12,19 @@ These steps only read information from the frame.
 2. Connect the frame to the Mac with the data cable.
 3. On the frame, open Settings → About → Beta Program → ADB Access, and set it to on.
 
+## If the frame does not connect
+
+| Symptom | Action |
+| --- | --- |
+| No USB device, not even the hub | Connect through a USB hub. A direct connection to the Mac did not work. |
+| The hub shows, but the frame does not | Disconnect the power adapter for 10 seconds. Start the frame with the USB cable connected. |
+| The frame shows as `1782:4001` | Set ADB Access to on. The frame sets it to off at each start. |
+| The frame shows as `1782:4002`, but ADB shows no device | Run `runme run adb-restart`. |
+
+```sh {"name":"adb-restart"}
+mise exec -- adb kill-server && mise exec -- adb start-server
+```
+
 ## See the connected devices
 
 ```sh {"name":"status"}
@@ -73,3 +86,6 @@ The check ran on 29 December 2026 over USB, with read-only commands.
 
 The firmware is a different build from the build in the report.
 On this frame, ADB became ready without an extra app or a root command.
+
+The loader package is now disabled, and it stayed off after a restart.
+See [Disable the loader](loader.md).
