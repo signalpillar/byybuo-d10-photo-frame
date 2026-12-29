@@ -1,0 +1,69 @@
+---
+cwd: ..
+---
+
+# Photo Frame app
+
+The app shows the photos in `DCIM`, and lets you add photos from a phone.
+It needs no internet, no router and no cable.
+
+## Add photos from a phone
+
+1. Touch the screen of the frame, then touch **Add photos**.
+2. Scan the first QR code to join the Wi-Fi network `PhotoFrame`.
+3. Scan the second QR code to open the upload page.
+4. Choose the photos.
+   The new photos come next in the slideshow.
+5. Touch **Stop** on the frame.
+
+The network stops automatically after 15 minutes.
+
+## Protection
+
+| Item | Protection |
+| --- | --- |
+| Wi-Fi network | Is on only during a session. It has a random password and no internet route. |
+| Upload page | Needs a PIN that is new for each session. After 10 wrong PINs, the session stops. |
+| Photos | The phone sends a smaller copy without location data. The frame makes a new JPEG from it. |
+| Files | The page can read and delete only photos directly in `DCIM`. |
+
+The page uses HTTP, so only the Wi-Fi password protects the photos during the transfer.
+Do not give that password to other people.
+
+## Build and install
+
+The build uses the Android SDK tools directly, without Gradle.
+It creates a signing key in `signing/` one time.
+Git ignores that folder, so keep a copy of it: an update of the app needs the same key.
+
+```sh {"name":"app-build"}
+mise exec -- bb scripts/app.clj build
+```
+
+[Connect the frame](check.md#connect-the-frame) with ADB Access on, then install the app.
+
+```sh {"name":"app-install"}
+mise exec -- bb scripts/app.clj install
+```
+
+```sh {"name":"app-open"}
+mise exec -- bb scripts/app.clj open
+```
+
+## Test the upload page
+
+Touch **Add photos** on the frame first.
+The test uploads one image over USB, checks it, and deletes it.
+It needs ImageMagick.
+
+```sh {"name":"app-test"}
+mise exec -- bb scripts/app.clj test
+```
+
+## Remove the app
+
+The photos stay on the frame.
+
+```sh {"name":"app-uninstall"}
+mise exec -- bb scripts/app.clj uninstall
+```
