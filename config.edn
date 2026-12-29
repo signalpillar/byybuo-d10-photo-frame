@@ -37,7 +37,9 @@
  :groups {"loader" {:packages ["com.android.system.tracelog"]
                     :processes "tracelog|onego|gojia"}
           "bluetooth" {:packages ["com.android.bluetooth" "com.android.bluetoothmidiservice"]
-                       :processes "android.bluetooth"}}
+                       :processes "android.bluetooth"}
+          "frameo" {:packages ["net.frameo.frame"]
+                    :processes "net.frameo"}}
 
  ;; The Android SDK supplies d8 and android.jar. Its adb is not used.
  :android {:sdk "android-sdk@23.0" :build-tools "36.0.0" :platform "android-36"}

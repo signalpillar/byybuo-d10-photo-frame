@@ -61,6 +61,23 @@ mise exec -- bb scripts/app.clj install
 mise exec -- bb scripts/app.clj open
 ```
 
+## Start the app with the frame
+
+This step makes the app the start screen, then disables Frameo.
+Your photos and the Frameo data stay on the frame.
+
+```sh {"name":"app-home"}
+mise exec -- bb scripts/app.clj home
+```
+
+To go back to Frameo from the Mac, run this step.
+
+```sh {"name":"app-home-undo"}
+mise exec -- bb scripts/app.clj home-undo
+```
+
+To go back without the Mac, touch the screen, then open Android settings → Apps → Frameo → Enable.
+
 ## Test the upload page
 
 Touch **Add photos** on the frame first.
@@ -73,6 +90,7 @@ mise exec -- bb scripts/app.clj test
 
 ## Remove the app
 
+This step enables Frameo again first.
 The photos stay on the frame.
 
 ```sh {"name":"app-uninstall"}

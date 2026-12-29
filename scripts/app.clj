@@ -69,7 +69,35 @@
 (defn open []
   (println (packages/read-frame (packages/serial) (str "am start -n " package "/.SlideActivity"))))
 
-(defn uninstall [] (p/shell "adb" "-s" (packages/serial) "uninstall" package))
+(def home-component (str package "/" package ".Home"))
+
+(defn home
+  "Make this app the start screen, then disable Frameo."
+  []
+  (let [device (packages/serial)]
+    (println (packages/read-frame device (str "pm enable " home-component)))
+    (when-not (re-find #"enabledComponents:\s+local\.photoframe\.Home"
+                       (or (packages/read-frame device (str "dumpsys package " package)) ""))
+      (frame/fail "The app is not a start screen. Frameo stays active."))
+    (packages/disable (get-in frame/config [:groups "frameo"]))
+    (packages/read-frame device "am start -a android.intent.action.MAIN -c android.intent.category.HOME")
+    (Thread/sleep 4000)
+    (if (str/includes? (or (packages/read-frame device "dumpsys window windows | grep mCurrentFocus") "") package)
+      (println "OK: this app is the start screen.")
+      (do (packages/enable (get-in frame/config [:groups "frameo"]))
+          (frame/fail "The app did not open as the start screen. Frameo is active again.")))))
+
+(defn home-undo
+  "Enable Frameo, and make it the start screen again."
+  []
+  (packages/enable (get-in frame/config [:groups "frameo"]))
+  (println (packages/read-frame (packages/serial) (str "pm disable " home-component))))
+
+(defn uninstall
+  "Enable Frameo first, so that the frame always has a start screen."
+  []
+  (home-undo)
+  (p/shell "adb" "-s" (packages/serial) "uninstall" package))
 
 (defn check! [label ok?]
   (println (if ok? "PASS" "FAIL") label)
@@ -117,7 +145,8 @@
       (finally (p/shell "adb" "-s" device "forward" "--remove" (str "tcp:" port))))))
 
 (when (= *file* (System/getProperty "babashka.file"))
-  (if-let [action ({"build" build! "install" install "open" open "uninstall" uninstall "test" test-page}
+  (if-let [action ({"build" build! "install" install "open" open "uninstall" uninstall "test" test-page
+                    "home" home "home-undo" home-undo}
                    (first *command-line-args*))]
     (action)
-    (frame/fail "Usage: bb scripts/app.clj build|install|open|uninstall|test")))
+    (frame/fail "Usage: bb scripts/app.clj build|install|open|home|home-undo|uninstall|test")))
