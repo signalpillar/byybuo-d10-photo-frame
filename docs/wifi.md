@@ -15,8 +15,12 @@ mise exec -- bb scripts/wifi.clj disable
 
 ## 2. Remove the saved networks
 
-Frameo saved an open public hotspot on 29 December 2026, and joined it again after a restart.
-This step removes all saved networks, so that the frame has nothing to join.
+Android and Frameo each keep a copy of the network name.
+When Frameo starts, it turns Wi-Fi on and adds its own copy to Android again.
+On 29 December 2026, the frame joined an open public hotspot two times in this way.
+
+1. On the frame, open Settings → Wi-Fi, and remove the saved network there.
+2. Run this step to remove the copy in Android.
 
 ```sh {"name":"wifi-forget"}
 mise exec -- bb scripts/wifi.clj forget
@@ -32,7 +36,7 @@ mise exec -- bb scripts/wifi.clj status
 
 > [!WARNING]
 > This is a setting, not a lock.
-> Frameo turned Wi-Fi on again after a restart.
+> Frameo turns Wi-Fi on each time it starts.
 > Check the state after each restart.
 > Do not enter a Wi-Fi password on the frame.
 

@@ -37,3 +37,6 @@ In the first test, it showed 3 of 3 photos, and all of them appeared in the slid
 It also shows "2 unsupported files".
 These are the folders `Camera` and `.thumbnails` in `DCIM`, so you can ignore them.
 Frameo does not read photos in subfolders.
+
+Frameo did not find a new file in `DCIM` when the transfer screen was closed.
+A restart of the Frameo app did not change that.
