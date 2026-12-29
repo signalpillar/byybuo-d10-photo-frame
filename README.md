@@ -1,42 +1,36 @@
-# Photo Frame
+# Byybuo D10 photo frame: from adware to a safe offline frame
 
-**A Byybuo D10 photo frame that works without internet, with photos that you send directly from your phone.**
+**This photo frame came with adware in its firmware.**
+**This project finds the adware, disables it, and replaces the photo app, so that the frame works without internet.**
 
-The frame came with a preinstalled adware loader.
-This project disables the loader and replaces the Frameo app with a small slideshow app.
+## The problem
 
-> [!WARNING]
-> Never connect the frame to a Wi-Fi network, and never do a factory reset.
-> The adware loader is disabled, not deleted, and a factory reset enables it again.
+The Byybuo D10 is a cheap 10-inch Android photo frame that runs the Frameo app.
+We checked one frame that was a gift, and found this:
 
-## Quick start: add photos
-
-1. Touch the screen of the frame, then touch **Add photos**.
-2. Scan the first code to join the Wi-Fi network of the frame.
-3. Scan the second code to open the upload page, then choose your photos.
-4. Touch **Stop** on the frame when you finish.
-
-New photos come next in the slideshow.
-
-> [!TIP]
-> If the page does not open, turn mobile data and VPN off on your phone.
-
-<img src="docs/images/upload-page.png" alt="The upload page on a phone, with sample photos" width="280">
-
-## Use the frame
-
-Touch the screen to open the panel.
-
-| You want to | Touch |
+| What we found | Why it is a problem |
 | --- | --- |
-| Add or delete photos | **Add photos** |
-| Change the photo time, photo size, order, clock or night mode | **Settings** |
-| Connect the frame to the Mac | **Connect to Mac** |
-| Return from another app | The round purple button in the bottom right corner |
+| An adware loader, `com.android.system.tracelog` | It can install apps silently and run commands from its server. |
+| `srtd` and SuperSU | They can give any app on the frame full control. |
+| Android 6.0 with a security patch from May 2016 | Later security faults are not repaired. |
+| Frameo turns Wi-Fi on at each start | The frame can join a network again without a question. |
 
-The [app guide](docs/app.md) explains each setting.
+The loader is in the system partition, so a factory reset does not remove it.
+A [public report](https://github.com/michaelowens/photo-frame-dashboard/blob/9da6ff69e0ef58f871ab276b0fe6a03980869860/docs/byybuo-d10-sc8830.md) analysed the same loader on a different D10.
+The file on our frame has the same SHA-256.
 
-## How it works
+## The solution
+
+The loader needs the internet to get its commands.
+So we keep the frame off every network, and send photos to it directly.
+
+1. **Check** the frame over USB with commands that only read.
+2. **Back up** the system partitions.
+3. **Disable** the loader and Bluetooth, with an undo step for each.
+4. **Replace** Frameo with a small app that shows the photos and keeps Wi-Fi off.
+
+To add photos, a phone joins a Wi-Fi network that the frame makes itself.
+That network has no internet, and it stops after 15 minutes.
 
 ```mermaid
 flowchart LR
@@ -48,76 +42,65 @@ flowchart LR
     mac["Mac"] -->|"USB cable"| photos
 ```
 
-The frame makes its own Wi-Fi network only while you add photos.
-The network stops after 15 minutes if you do not touch **Stop**.
-It has no connection to the internet or to your home network.
+<img src="docs/images/upload-page.png" alt="The upload page on a phone, with sample photos" width="240">
 
-## What is on the frame
+## Is your frame affected?
 
-This table shows the state on 29 December 2026.
+> [!WARNING]
+> Keep the frame off every network until you know the result.
+> If you can return the frame, return it.
 
-| Item | State | Can it come back? |
-| --- | --- | --- |
-| Adware loader | Disabled | Yes, after a factory reset |
-| Frameo app | Disabled | Yes, you can enable it in the Android settings |
-| Bluetooth | Disabled | Yes, after a factory reset |
-| Normal Wi-Fi | Off | The app turns it off each time |
-| `srtd`, SuperSU, Adups updater | **Still active** | - |
+You need a Mac, [mise](https://mise.jdx.dev), [runme](https://runme.dev) and a USB data cable.
 
-The last row is the reason to keep the frame off every network.
-The [check results](docs/check.md#results) give the evidence.
-
-## Work on the frame from the Mac
-
-You need macOS, [mise](https://mise.jdx.dev), [runme](https://runme.dev), ImageMagick and a USB data cable.
-The [setup guide](docs/setup.md) gives the details.
-
-1. Install the tools and run the tests.
+1. Get the project, and open its folder.
+2. Install the tools and run the tests.
 
    ```sh {"name":"setup"}
    runme run tools doctor test
    ```
 
-2. Connect the cable, then touch **Connect to Mac** on the frame.
-3. Run `runme run status` to see the connection.
+3. Follow [Check the frame](docs/check.md).
 
-| Task | Command | Guide |
-| --- | --- | --- |
-| Send a folder of photos | `runme run photos` | [Copy photos](docs/photos.md) |
-| Install a new version of the app | `runme run app-build app-install` | [App](docs/app.md) |
-| Check that the adware loader is off | `runme run loader-status` | [Disable packages](docs/packages.md) |
-| Correct the time | `runme run clock-set` | [Clock](docs/clock.md) |
-| Fix a connection problem | - | [Connection table](docs/check.md#if-the-frame-does-not-connect) |
+A clean result is not proof of safety, because other firmware can use other names.
+
+## Do the same on your frame
 
 > [!CAUTION]
-> `runme run photos` sends every photo in `photos/`, also the photos that you deleted on the frame.
-> Remove those photos from `photos/` first.
-
-> [!IMPORTANT]
-> Copy the folders `signing/` and `backup/` to another disk.
-> Git ignores both.
-> An app update needs the key in `signing/`.
-
-<details>
-<summary>Prepare another D10 frame from the start</summary>
+> We tested this on one frame, with firmware `D10_Byybuo_Frameo1.27_202508211526_V1`.
+> Frames with the same name can have different hardware.
+> No one has tested a restore from the backup.
 
 Do these steps in order.
-Read each guide before you run its commands.
 
-| Step | Commands | Guide |
+| Step | Guide | Changes the frame |
 | --- | --- | --- |
-| 1. Find the adware | `check`, `loader` | [Check](docs/check.md) |
-| 2. Back up the system | `backup`, `backup-verify` | [Back up](docs/backup.md) |
-| 3. Disable the loader and Bluetooth | `loader-disable`, `bluetooth-disable` | [Disable packages](docs/packages.md) |
-| 4. Turn Wi-Fi off | `wifi-disable`, `wifi-forget` | [Wi-Fi](docs/wifi.md) |
-| 5. Test the Wi-Fi network of the frame | `hotspot-build`, `hotspot-test` | [Own Wi-Fi](docs/hotspot.md) |
-| 6. Install the app and make it the start screen | `app-build`, `app-install`, `app-home` | [App](docs/app.md) |
-| 7. Set the clock | `clock-set` | [Clock](docs/clock.md) |
+| 1. Find the adware | [Check](docs/check.md) | No |
+| 2. Copy the system partitions | [Back up](docs/backup.md) | No |
+| 3. Disable the loader and Bluetooth | [Disable packages](docs/packages.md) | Yes, with an undo step |
+| 4. Turn Wi-Fi off | [Wi-Fi](docs/wifi.md) | Yes, with an undo step |
+| 5. Test the Wi-Fi network of the frame | [Own Wi-Fi](docs/hotspot.md) | For 90 seconds only |
+| 6. Install the app and make it the start screen | [App](docs/app.md) | Yes, with an undo step |
+| 7. Set the clock | [Clock](docs/clock.md) | Yes |
 
-Run each command with `runme run <name>`.
+## What this does not solve
 
-</details>
+- The loader is disabled, not deleted.
+  A factory reset enables it again.
+- `srtd`, SuperSU and the Adups updater are still active.
+- There can be other bad software that we did not find.
 
-## Source
+For these reasons, the frame must stay offline.
 
-The adware indicators come from a [public report on one D10 unit](https://github.com/michaelowens/photo-frame-dashboard/blob/9da6ff69e0ef58f871ab276b0fe6a03980869860/docs/byybuo-d10-sc8830.md).
+## All documents
+
+| Document | Read it to |
+| --- | --- |
+| [Use the photo frame](docs/use.md) | Add photos, and change the settings or the night mode |
+| [Set up the Mac](docs/setup.md) | Install the tools |
+| [Copy photos](docs/photos.md) | Send a folder of photos over USB |
+| [Connection problems](docs/check.md#if-the-frame-does-not-connect) | Get the USB connection back |
+| [App](docs/app.md) | Build, install and test the app |
+
+> [!IMPORTANT]
+> If you build the app, keep a copy of the `signing/` and `backup/` folders.
+> Git ignores both, and an app update needs the key in `signing/`.
