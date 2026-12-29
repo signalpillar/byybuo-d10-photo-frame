@@ -193,7 +193,8 @@ public class SlideActivity extends Activity {
                 pageCode.setImageBitmap(code(page + "/?pin=" + shownPin));
                 wifiText.setText("1. Join this Wi-Fi\n\nName: " + Session.SSID + "\nPassword: " + password
                         + "\n\nStay connected if your phone says that there is no internet.");
-                pageText.setText("2. Open this page\n\n" + page + "\nPIN: " + shownPin);
+                pageText.setText("2. Open this page\n\n" + page + "\nPIN: " + shownPin
+                        + "\n\nIf the page does not open, turn mobile data and VPN off on your phone.");
             }
         } else if (state == Session.State.STARTING) status.setText("The network starts...");
         else if (state == Session.State.STOPPING) status.setText("The network stops...");

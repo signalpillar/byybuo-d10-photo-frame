@@ -18,6 +18,10 @@ It needs no internet, no router and no cable.
 
 The network stops automatically after 15 minutes.
 
+> [!TIP]
+> If the page does not open, turn mobile data and VPN off on your phone.
+> The network has no internet, so the phone can send the request through mobile data.
+
 ## Protection
 
 | Item | Protection |
