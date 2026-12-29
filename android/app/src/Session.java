@@ -59,14 +59,16 @@ final class Session {
             // Only this app and root can read this file. The USB test uses it.
             context.getSharedPreferences("session", Context.MODE_PRIVATE).edit().putString("pin", pin).commit();
             state = State.ON;
+            android.util.Log.i("PhotoFrame", "Session start");
         } catch (Exception e) {
             android.util.Log.e("PhotoFrame", "The session did not start", e);
-            stop(context);
+            stop(context, "start failed");
             state = State.FAILED;
         }
     }
 
-    static synchronized void stop(Context context) {
+    static synchronized void stop(Context context, String reason) {
+        android.util.Log.i("PhotoFrame", "Session stop: " + reason);
         state = State.STOPPING;
         if (server != null) server.stop();
         server = null;

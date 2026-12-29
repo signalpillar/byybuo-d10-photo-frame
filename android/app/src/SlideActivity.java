@@ -104,7 +104,7 @@ public class SlideActivity extends Activity {
         setContentView(root);
         // A crash can leave the network on. Start in a known state.
         if (Session.state == Session.State.OFF) inBackground(new Runnable() {
-            @Override public void run() { Session.stop(getApplicationContext()); }
+            @Override public void run() { Session.stop(getApplicationContext(), "app start"); }
         });
     }
 
@@ -195,7 +195,7 @@ public class SlideActivity extends Activity {
             @Override public void onClick(View view) {
                 Session.state = Session.State.STOPPING;
                 inBackground(new Runnable() {
-                    @Override public void run() { Session.stop(getApplicationContext()); }
+                    @Override public void run() { Session.stop(getApplicationContext(), "Stop button"); }
                 });
                 refreshPanel();
             }

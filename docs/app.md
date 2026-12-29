@@ -57,6 +57,17 @@ The app turns USB debugging on, and sends the unlock signal that the firmware wa
 The USB debugging switch in the Android settings is not sufficient, because it does not send that signal.
 This button needs SuperSU, which is still on the frame.
 
+## Find out why a session stopped
+
+The app writes the reason to the Android log: the Stop button, the time limit, too many wrong PINs, or an app start.
+
+```sh {"name":"app-log"}
+mise exec -- adb shell "logcat -d -v time | grep PhotoFrame"
+```
+
+The time limit was tested in two parts on 29 December 2026.
+The alarm was set for 15 minutes after the start, and an early call of the same alarm code stopped the network.
+
 ## Protection
 
 | Item | Protection |

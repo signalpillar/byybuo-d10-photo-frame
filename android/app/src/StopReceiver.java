@@ -9,7 +9,7 @@ public class StopReceiver extends BroadcastReceiver {
         final PendingResult result = goAsync();
         new Thread(new Runnable() {
             @Override public void run() {
-                Session.stop(context);
+                Session.stop(context, "time limit");
                 result.finish();
             }
         }).start();

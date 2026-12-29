@@ -227,7 +227,7 @@ final class Server {
 
     private void endSession() {
         new Thread(new Runnable() {
-            @Override public void run() { Session.stop(context); }
+            @Override public void run() { Session.stop(context, "too many wrong PINs"); }
         }).start();
     }
 
