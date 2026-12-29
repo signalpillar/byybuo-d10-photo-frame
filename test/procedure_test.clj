@@ -45,6 +45,9 @@
   (is (not (wifi/off? (wifi/parse-state "setting=2\nWi-Fi is enabled\nwifi 1 1 1 1 x b S /system/bin/wpa_supplicant\n"))))
   (is (not (wifi/off? (wifi/parse-state nil))) "no answer from the frame"))
 
+(deftest saved-networks
+  (is (= "a=1\nb=2\n" (wifi/remove-networks "a=1\nnetwork={\n\tssid=\"x\"\n\tkey_mgmt=NONE\n}\nb=2\n"))))
+
 (deftest clock-state
   (let [state (clock/parse-state "epoch=1000 zone=Europe/London\r\n")]
     (is (clock/correct? state 1003 "Europe/London"))

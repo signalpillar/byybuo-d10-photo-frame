@@ -1,7 +1,8 @@
 #!/usr/bin/env bb
 (ns wifi
   "Turn Wi-Fi on the frame off or on, and show its state."
-  (:require [clojure.string :as str]
+  (:require [babashka.fs :as fs]
+            [clojure.string :as str]
             [frame]
             [packages]))
 
@@ -29,6 +30,31 @@
       (println "OK: Wi-Fi is off.")
       (frame/fail "Wi-Fi is not confirmed as off."))))
 
+(def saved-networks-file "/data/misc/wifi/wpa_supplicant.conf")
+
+(defn remove-networks
+  "Return the settings text without its saved networks."
+  [text]
+  (str/replace text #"(?m)^network=\{[^}]*^\}\r?\n?" ""))
+
+(defn forget
+  "Remove all saved networks. Wi-Fi must be off, or Android writes them again."
+  []
+  (let [device (packages/serial)]
+    (when-not (off? (state device)) (frame/fail "Wi-Fi is on. Run: runme run wifi-disable"))
+    (let [text (packages/read-frame device (str "cat " saved-networks-file))
+          cleaned (some-> text (str/replace "\r" "") remove-networks)
+          local (fs/file (fs/create-temp-dir) "wpa.conf")]
+      (when (str/blank? cleaned) (frame/fail "The frame did not return its Wi-Fi settings."))
+      (spit local (str cleaned "\n"))
+      ;; Write into the existing file, so that its owner and mode do not change.
+      (frame/run "adb" "-s" device "push" (str local) "/data/local/tmp/wpa.conf")
+      (packages/read-frame device (str "cat /data/local/tmp/wpa.conf > " saved-networks-file
+                                       "; rm /data/local/tmp/wpa.conf /data/misc/wifi/networkHistory.txt; sync"))
+      (if (= "0" (packages/read-frame device (str "grep -c 'network={' " saved-networks-file)))
+        (println "OK: the frame has no saved networks.")
+        (frame/fail "The frame still has a saved network.")))))
+
 (defn disable []
   (let [device (packages/serial)]
     (frame/on-frame device "svc wifi disable")
@@ -46,6 +72,6 @@
   (println "Wi-Fi is on. Do not connect the frame to a network."))
 
 (when (= *file* (System/getProperty "babashka.file"))
-  (if-let [action ({"status" status "disable" disable "enable" enable} (first *command-line-args*))]
+  (if-let [action ({"status" status "disable" disable "enable" enable "forget" forget} (first *command-line-args*))]
     (action)
-    (frame/fail "Usage: bb scripts/wifi.clj status|disable|enable")))
+    (frame/fail "Usage: bb scripts/wifi.clj status|disable|forget|enable")))
