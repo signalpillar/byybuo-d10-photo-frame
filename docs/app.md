@@ -22,6 +22,13 @@ The network stops automatically after 15 minutes.
 > If the page does not open, turn mobile data and VPN off on your phone.
 > The network has no internet, so the phone can send the request through mobile data.
 
+## Change between apps
+
+The frame has no Back or Home button.
+
+- To leave the app, touch the screen, then touch **Open Frameo** or **Android settings**.
+- To come back, touch the round button in the bottom right corner.
+
 ## Protection
 
 | Item | Protection |

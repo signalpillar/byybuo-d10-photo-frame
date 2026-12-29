@@ -163,8 +163,22 @@ public class SlideActivity extends Activity {
         buttons.addView(button("Android settings", new View.OnClickListener() {
             @Override public void onClick(View view) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
         }));
+        if (frameo() != null) buttons.addView(button("Open Frameo", new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                Intent frameo = frameo();
+                if (frameo != null) startActivity(frameo);
+            }
+        }));
         panel.addView(buttons);
         return panel;
+    }
+
+    /** Return the start screen of Frameo, or null if Frameo is disabled. */
+    private Intent frameo() {
+        Intent intent = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+                .setPackage("net.frameo.frame").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        android.content.ComponentName screen = intent.resolveActivity(getPackageManager());
+        return screen == null ? null : intent.setComponent(screen);
     }
 
     private static void inBackground(Runnable work) { new Thread(work).start(); }
@@ -275,11 +289,13 @@ public class SlideActivity extends Activity {
                 | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         restartSlides();
         visible = true;
+        ReturnButton.update(this, true);
         handler.post(tick);
     }
 
     @Override protected void onPause() {
         visible = false;
+        ReturnButton.update(this, false);
         handler.removeCallbacks(slide);
         handler.removeCallbacks(tick);
         super.onPause();
