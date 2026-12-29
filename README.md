@@ -16,7 +16,7 @@ We checked one frame that was a gift, and found this:
 | Frameo turns Wi-Fi on at each start | The frame can join a network again without a question. |
 
 The loader is in the system partition, so a factory reset does not remove it.
-A [public report](https://github.com/michaelowens/photo-frame-dashboard/blob/9da6ff69e0ef58f871ab276b0fe6a03980869860/docs/byybuo-d10-sc8830.md) analysed the same loader on a different D10.
+[Michael Owens](https://github.com/michaelowens) wrote a [public report](https://github.com/michaelowens/photo-frame-dashboard/blob/9da6ff69e0ef58f871ab276b0fe6a03980869860/docs/byybuo-d10-sc8830.md) that analysed the same loader on a different D10.
 The file on our frame has the same SHA-256.
 
 ## The solution
@@ -104,3 +104,11 @@ For these reasons, the frame must stay offline.
 > [!IMPORTANT]
 > If you build the app, keep a copy of the `signing/` and `backup/` folders.
 > Git ignores both, and an app update needs the key in `signing/`.
+
+## Thanks
+
+This project stands on the work of [Michael Owens](https://github.com/michaelowens).
+The [report on the D10](https://github.com/michaelowens/photo-frame-dashboard/blob/9da6ff69e0ef58f871ab276b0fe6a03980869860/docs/byybuo-d10-sc8830.md) gave us the adware indicators, and the reason why ADB disappears.
+It told us where to look.
+
+We also like our tools very much: read [why this setup is a joy to use](WHY.md).
