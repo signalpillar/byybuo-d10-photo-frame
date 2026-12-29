@@ -34,6 +34,6 @@
  :packages "pm list packages -f"
 
  :photos {:source "photos"
-          :target "/sdcard/DCIM/Camera"
+          :target "/sdcard/DCIM"
           :size "1280x800"
           :quality 90}}
