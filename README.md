@@ -61,7 +61,7 @@ mise exec -- bb scripts/frame.clj status
 ### Watch a restart
 
 Start this step, then restart the frame.
-It prints each USB and ADB change for 180 seconds.
+It prints each USB and ADB change for 15 minutes.
 If ADB becomes ready, it runs the checks immediately.
 
 ```sh {"name":"watch"}

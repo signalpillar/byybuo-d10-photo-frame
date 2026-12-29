@@ -1,5 +1,5 @@
 {:adb-version "37.0.1"
- :watch-seconds 180
+ :watch-seconds 900
  :poll-ms 500
  :command-timeout-ms 10000
 
