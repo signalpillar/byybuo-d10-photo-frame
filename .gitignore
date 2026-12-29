@@ -9,3 +9,5 @@ photos/
 prepared/
 # Compiled Android code.
 build/
+# The key that signs the app. Keep a copy, because an update needs the same key.
+signing/

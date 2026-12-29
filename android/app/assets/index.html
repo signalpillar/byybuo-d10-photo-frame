@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Photo Frame</title>
+<style>:root{--canvas:#F3EFE8;--paper:#FBF9F5;--ink:#121212;--muted:#57524A;--rule:#CFC8BC;--accent:#5B2EFF;--red:#8A2D1C;--green:#1F6B3A}
+*{box-sizing:border-box}body{margin:0;background:var(--canvas);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1,h2{font-family:"Iowan Old Style",Palatino,Georgia,serif;line-height:1.2}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:20px}
+button,.pick{font:inherit;font-weight:600;border-radius:8px;padding:14px 20px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;display:block;width:100%;text-align:center}
+.muted{color:var(--muted)}
+input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+input[type=file]:focus+.pick{outline:3px solid var(--ink);outline-offset:2px}
+progress{width:100%;margin-top:16px;accent-color:var(--accent)}
+#errors{color:var(--red);padding-left:20px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:0;list-style:none}
+#grid li{background:var(--paper);border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+#grid img{display:block;width:100%;height:120px;object-fit:cover}
+#grid button{background:none;color:var(--red);border:0;border-top:1px solid var(--rule);border-radius:0;padding:10px}</style></head>
+<body><main><h1>Photo Frame</h1>
+<section class="card"><input id="files" type="file" accept="image/*" multiple><label class="pick" for="files">Choose photos</label>
+<progress id="bar" value="0" max="1" hidden></progress><p id="status" class="muted" role="status">Your phone makes smaller copies before it sends them.</p><ul id="errors"></ul></section>
+<h2>On the frame</h2><p id="count" class="muted"></p><ul id="grid"></ul></main>
+<script>
+const $ = id => document.getElementById(id);
+const post = async (url, body) => {
+  const reply = await fetch(url, {method: 'POST', headers: {'X-Frame': '1'}, body});
+  if (!reply.ok) throw new Error(await reply.text());
+  return reply;
+};
+// Make a copy at the screen size of the frame. The copy has no location data.
+async function shrink(file) {
+  let image;
+  try { image = await createImageBitmap(file); } catch (e) { throw new Error('Your browser cannot read this photo'); }
+  const scale = Math.min(1, 1280 / image.width, 800 / image.height);
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
+  const context = canvas.getContext('2d');
+  context.fillStyle = '#fff';
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.imageSmoothingQuality = 'high';
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  image.close();
+  const blob = await new Promise(done => canvas.toBlob(done, 'image/jpeg', 0.92));
+  if (!blob) throw new Error('Your browser cannot convert this photo');
+  return blob;
+}
+function item(name) {
+  const li = document.createElement('li'), img = document.createElement('img'), button = document.createElement('button');
+  img.loading = 'lazy'; img.alt = name; img.src = '/thumb?name=' + encodeURIComponent(name);
+  button.textContent = 'Delete'; button.setAttribute('aria-label', 'Delete ' + name);
+  button.onclick = async () => {
+    if (!confirm('Delete this photo from the frame?')) return;
+    try { await post('/delete?name=' + encodeURIComponent(name)); await list(); } catch (e) { fail(name, e); }
+  };
+  li.append(img, button);
+  return li;
+}
+function fail(name, error) {
+  const li = document.createElement('li');
+  li.textContent = name + ': ' + error.message;
+  $('errors').append(li);
+}
+async function list() {
+  const reply = await fetch('/photos');
+  if (!reply.ok) { location.reload(); return; }
+  const {photos, freeMb} = await reply.json();
+  $('count').textContent = photos.length + ' photos, ' + (freeMb / 1000).toFixed(1) + ' GB free';
+  $('grid').replaceChildren(...photos.map(item));
+}
+$('files').onchange = async () => {
+  const files = [...$('files').files];
+  if (!files.length) return;
+  $('files').disabled = true; $('errors').replaceChildren(); $('bar').hidden = false; $('bar').max = files.length;
+  let sent = 0;
+  for (const [i, file] of files.entries()) {
+    $('bar').value = i; $('status').textContent = 'Photo ' + (i + 1) + ' of ' + files.length;
+    try { await post('/photo?name=' + encodeURIComponent(file.name), await shrink(file)); sent++; } catch (e) { fail(file.name, e); }
+  }
+  $('bar').value = files.length; $('status').textContent = sent + ' of ' + files.length + ' photos are on the frame.';
+  $('files').value = ''; $('files').disabled = false;
+  list();
+};
+list();
+</script></body></html>
