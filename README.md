@@ -109,7 +109,7 @@ The check ran on 29 December 2026 over USB, with read-only commands.
 | Loader processes | `com.android.system.tracelog` and `com.android.onego.w` are running |
 | `srtd` | Running as root, with a world-writable socket |
 | SuperSU | `su` is present and `daemonsu` is running |
-| Adups updater | Present in the package list. The `pm path` command did not finish. |
+| Adups updater | Present. The first `pm path` command did not finish, but a second one found it. |
 
 The firmware is a different build from the build in the report.
 On this frame, ADB became ready without an extra app or a root command.
