@@ -18,7 +18,8 @@ These steps only read information from the frame.
 | --- | --- |
 | No USB device, not even the hub | Connect through a USB hub. A direct connection to the Mac did not work. |
 | The hub shows, but the frame does not | Disconnect the power adapter for 10 seconds. Start the frame with the USB cable connected. |
-| The frame shows as `1782:4001` | Set ADB Access to on. The frame sets it to off at each start. |
+| The frame shows as `1782:4001` | With Frameo: set ADB Access to off, then to on, in the first minute after a start. With the Photo Frame app: touch the screen, then touch **Connect to Mac**. |
+| The frame disappears about 2 minutes after a start | Connect the power adapter too, and restart the frame. USB power from a hub is possibly too weak. |
 | The frame shows as `1782:4002`, but ADB shows no device | Run `runme run adb-restart`. |
 
 ```sh {"name":"adb-restart"}

@@ -50,6 +50,13 @@ The frame has no Back or Home button.
 - To leave the app, touch the screen, then touch **Open Frameo** or **Android settings**.
 - To come back, touch the round button in the bottom right corner.
 
+## Connect to the Mac
+
+Touch the screen, then touch **Connect to Mac**.
+The app turns USB debugging on, and sends the unlock signal that the firmware waits for.
+The USB debugging switch in the Android settings is not sufficient, because it does not send that signal.
+This button needs SuperSU, which is still on the frame.
+
 ## Protection
 
 | Item | Protection |

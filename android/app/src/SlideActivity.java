@@ -50,7 +50,7 @@ public class SlideActivity extends Activity {
     private LinearLayout panel, codes, options;
     private volatile boolean restartOrder, showAgain;
     private String current;
-    private Button add, stop;
+    private Button add, stop, openFrameo, connect;
     private long panelUntil;
     private String shownPin = "";
     private boolean visible;
@@ -214,12 +214,32 @@ public class SlideActivity extends Activity {
         buttons.addView(button("Android settings", new View.OnClickListener() {
             @Override public void onClick(View view) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
         }));
-        if (frameo() != null) buttons.addView(button("Open Frameo", new View.OnClickListener() {
+        connect = button("Connect to Mac", new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                connect.setEnabled(false);
+                connect.setText("Please wait...");
+                inBackground(new Runnable() {
+                    @Override public void run() {
+                        final boolean sent = MacConnection.open();
+                        runOnUiThread(new Runnable() {
+                            @Override public void run() {
+                                connect.setEnabled(true);
+                                connect.setText(sent ? "Connect to Mac: ready" : "Connect to Mac: error");
+                                panelUntil = SystemClock.elapsedRealtime() + PANEL_MS;
+                            }
+                        });
+                    }
+                });
+            }
+        });
+        buttons.addView(connect);
+        openFrameo = button("Open Frameo", new View.OnClickListener() {
             @Override public void onClick(View view) {
                 Intent frameo = frameo();
                 if (frameo != null) startActivity(frameo);
             }
-        }));
+        });
+        buttons.addView(openFrameo);
         panel.addView(buttons);
         return panel;
     }
@@ -243,6 +263,7 @@ public class SlideActivity extends Activity {
         if (panel.getVisibility() != View.VISIBLE) { options.setVisibility(View.GONE); return; }
         boolean on = state == Session.State.ON;
         if (on) options.setVisibility(View.GONE);
+        openFrameo.setVisibility(frameo() == null ? View.GONE : View.VISIBLE);
         add.setVisibility(state == Session.State.OFF || state == Session.State.FAILED ? View.VISIBLE : View.GONE);
         stop.setVisibility(on ? View.VISIBLE : View.GONE);
         codes.setVisibility(on ? View.VISIBLE : View.GONE);
