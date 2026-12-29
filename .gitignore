@@ -1,0 +1,4 @@
+# Reports contain the serial number of the frame.
+reports/
+# Files copied from the frame, such as the loader APK.
+pulled/
