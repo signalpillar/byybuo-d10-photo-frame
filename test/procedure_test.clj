@@ -2,7 +2,7 @@
 (ns procedure-test
   (:require [backup]
             [clojure.test :refer [deftest is run-tests]]
-            [loader]
+            [packages]
             [photos]))
 
 (deftest partitions
@@ -17,16 +17,22 @@
     (is (= backup/required (backup/problems entries (constantly "b"))) "changed files")
     (is (= ["boot.img"] (backup/problems (assoc-in entries ["boot.img" :state] :hash-differs) (constantly "a"))))))
 
-(deftest loader-state
-  (is (loader/safe? {:disabled? true :processes []}))
-  (is (not (loader/safe? {:disabled? true :processes ["com.android.onego.w"]})))
-  (is (not (loader/safe? {:disabled? false :processes []})))
-  (is (not (loader/safe? {:disabled? nil :processes nil})) "no answer from the frame"))
+(deftest group-state
+  (let [group {:packages ["a" "b"]}]
+    (is (packages/off? group #{"a" "b" "c"} []))
+    (is (not (packages/off? group #{"a"} [])) "one package is enabled")
+    (is (not (packages/off? group #{"a" "b"} ["a"])) "a process runs")
+    (is (not (packages/off? group nil nil)) "no answer from the frame")))
 
-(deftest loader-saved
-  (is (loader/saved? "<pkg name=\"com.android.system.tracelog\" stopped=\"true\" enabled=\"3\" />"))
-  (is (not (loader/saved? "<pkg name=\"com.other\" enabled=\"3\" />\n<pkg name=\"com.android.system.tracelog\" />")))
-  (is (not (loader/saved? nil))))
+(deftest parse-state
+  (is (= #{"com.a" "com.b"} (packages/disabled-packages "package:com.a\r\npackage:com.b\r\n")))
+  (is (= ["com.a"] (packages/process-names "u0_a1 2294 251 6252 25456 SyS b6d S com.a")))
+  (is (= [] (packages/process-names ""))))
+
+(deftest setting-saved
+  (is (packages/saved? "<pkg name=\"com.a\" stopped=\"true\" enabled=\"3\" />" "com.a"))
+  (is (not (packages/saved? "<pkg name=\"com.ab\" enabled=\"3\" />\n<pkg name=\"com.a\" />" "com.a")))
+  (is (not (packages/saved? nil "com.a"))))
 
 (deftest photo-names
   (is (= "my-photo-1-abcdef12.jpg" (photos/frame-name "/a/My Photo (1).JPEG" "abcdef1234")))

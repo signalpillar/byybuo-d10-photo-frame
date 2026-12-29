@@ -88,4 +88,4 @@ The firmware is a different build from the build in the report.
 On this frame, ADB became ready without an extra app or a root command.
 
 The loader package is now disabled, and it stayed off after a restart.
-See [Disable the loader](loader.md).
+See [Disable the loader](packages.md).

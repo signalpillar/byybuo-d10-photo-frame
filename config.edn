@@ -33,6 +33,12 @@
 
  :packages "pm list packages -f"
 
+ ;; Packages that the scripts disable. :processes is a pattern for ps.
+ :groups {"loader" {:packages ["com.android.system.tracelog"]
+                    :processes "tracelog|onego|gojia"}
+          "bluetooth" {:packages ["com.android.bluetooth" "com.android.bluetoothmidiservice"]
+                       :processes "android.bluetooth"}}
+
  :photos {:source "photos"
           :target "/sdcard/DCIM"
           :size "1280x800"
