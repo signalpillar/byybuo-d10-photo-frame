@@ -2,7 +2,8 @@
 (ns procedure-test
   (:require [backup]
             [clojure.test :refer [deftest is run-tests]]
-            [loader]))
+            [loader]
+            [photos]))
 
 (deftest partitions
   (is (= [{:name "boot" :device "mmcblk0p16" :bytes 19922944}]
@@ -26,6 +27,10 @@
   (is (loader/saved? "<pkg name=\"com.android.system.tracelog\" stopped=\"true\" enabled=\"3\" />"))
   (is (not (loader/saved? "<pkg name=\"com.other\" enabled=\"3\" />\n<pkg name=\"com.android.system.tracelog\" />")))
   (is (not (loader/saved? nil))))
+
+(deftest photo-names
+  (is (= "my-photo-1-abcdef12.jpg" (photos/frame-name "/a/My Photo (1).JPEG" "abcdef1234")))
+  (is (= "photo-abcdef12.jpg" (photos/frame-name "/a/фото.png" "abcdef1234"))))
 
 (let [{:keys [fail error]} (run-tests 'procedure-test)]
   (System/exit (if (zero? (+ fail error)) 0 1)))

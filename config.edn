@@ -31,4 +31,9 @@
   [:su-binary "ls -l /system/xbin/su"]
   [:root-process "ps | grep -E 'srtd|daemonsu'"]]
 
- :packages "pm list packages -f"}
+ :packages "pm list packages -f"
+
+ :photos {:source "photos"
+          :target "/sdcard/DCIM/Camera"
+          :size "1280x800"
+          :quality 90}}

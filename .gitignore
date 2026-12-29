@@ -4,3 +4,6 @@ reports/
 pulled/
 # Partition images from the frame, about 1.9 GB.
 backup/
+# Your photos, and the smaller copies for the frame.
+photos/
+prepared/
