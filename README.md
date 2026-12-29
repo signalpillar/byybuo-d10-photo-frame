@@ -23,6 +23,8 @@ Run each cell from the project folder with `runme run <name>`.
 | Document | Purpose | Changes the frame |
 | --- | --- | --- |
 | [Check](docs/check.md) | Find the reported adware and root access | No |
+| [Back up](docs/backup.md) | Copy the system partitions to the Mac | No |
+| [Disable the loader](docs/loader.md) | Stop the adware loader without deleting it | Yes, with an undo step |
 
 The indicators come from a [public report on one D10 unit](https://github.com/michaelowens/photo-frame-dashboard/blob/9da6ff69e0ef58f871ab276b0fe6a03980869860/docs/byybuo-d10-sc8830.md).
 
@@ -50,5 +52,5 @@ mise exec -- bb scripts/frame.clj doctor
 The tests use fixtures, so they do not need the frame.
 
 ```sh {"name":"test"}
-mise exec -- bb test/frame_test.clj
+mise exec -- bb test/frame_test.clj && mise exec -- bb test/procedure_test.clj
 ```

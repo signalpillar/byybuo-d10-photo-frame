@@ -1,0 +1,26 @@
+#!/usr/bin/env bb
+(ns procedure-test
+  (:require [backup]
+            [clojure.test :refer [deftest is run-tests]]
+            [loader]))
+
+(deftest partitions
+  (is (= [{:name "boot" :device "mmcblk0p16" :bytes 19922944}]
+         (backup/parse-partitions "lrwxrwxrwx root root 2011-12-31 17:35 boot -> /dev/block/mmcblk0p16\r\n"
+                                  " 179        1       5120 mmcblk0p1\r\n 179       16      19456 mmcblk0p16\r\n"))))
+
+(deftest backup-gate
+  (let [entries (zipmap backup/required (repeat {:md5 "a" :state :verified}))]
+    (is (= [] (backup/problems entries (constantly "a"))))
+    (is (= backup/required (backup/problems entries (constantly nil))) "missing files")
+    (is (= backup/required (backup/problems entries (constantly "b"))) "changed files")
+    (is (= ["boot.img"] (backup/problems (assoc-in entries ["boot.img" :state] :hash-differs) (constantly "a"))))))
+
+(deftest loader-state
+  (is (loader/safe? {:disabled? true :processes []}))
+  (is (not (loader/safe? {:disabled? true :processes ["com.android.onego.w"]})))
+  (is (not (loader/safe? {:disabled? false :processes []})))
+  (is (not (loader/safe? {:disabled? nil :processes nil})) "no answer from the frame"))
+
+(let [{:keys [fail error]} (run-tests 'procedure-test)]
+  (System/exit (if (zero? (+ fail error)) 0 1)))
