@@ -1,0 +1,9 @@
+{:ioreg "+-o Root  <class IORegistryEntry>\n+-o D10@01100000  <class IOUSBHostDevice>\n  {\n    \"idProduct\" = 16385\n    \"USB Product Name\" = \"D10\"\n    \"idVendor\" = 6018\n  }\n"
+ :adb "* daemon started successfully\nList of devices attached\nABC123  unauthorized usb:1-1 transport_id:1\nDEF456  device usb:1-2 product:D10\n"
+ :outputs [["package:/system/priv-app/nonpoisonous/nonpoisonous.apk\n__done__\n" :found]
+           ["/dev/socket/srtserver: No such file or directory\n__done__\n" :not-found]
+           ["__done__\n" :not-found]
+           ["opendir failed, Permission denied\n__done__\n" :unknown]
+           ["" :unknown]
+           ["error: device unauthorized.\n" :unknown]
+           [nil :unknown]]}
