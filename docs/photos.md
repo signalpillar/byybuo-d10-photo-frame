@@ -32,7 +32,7 @@ mise exec -- bb scripts/photos.clj send
 ## 3. Confirm the result
 
 The transfer screen shows the number of photos under "Files transferred".
-In the first test, it showed 3 of 3 photos.
+In the first test, it showed 3 of 3 photos, and all of them appeared in the slideshow.
 
 It also shows "2 unsupported files".
 These are the folders `Camera` and `.thumbnails` in `DCIM`, so you can ignore them.
