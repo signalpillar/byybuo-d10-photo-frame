@@ -1,0 +1,34 @@
+{:adb-version "37.0.1"
+ :watch-seconds 180
+ :poll-ms 500
+ :command-timeout-ms 10000
+
+ ;; USB identities from the public D10 report.
+ :usb-ids {"1782:4d00" "Spreadtrum boot ROM"
+           "18d1:4ee7" "early boot, ADB only"
+           "1782:4001" "MTP only"
+           "1782:4002" "MTP and ADB"}
+
+ :reported-firmware "D10_Tibuta_Frameo1.27_202508211723_V1"
+ :loader {:path "/system/priv-app/nonpoisonous/nonpoisonous.apk"
+          :sha256 "e61bd68801277c4b8260dcd4bea54cb34aef5bb6009aaae564f73c41bcd52622"}
+
+ ;; Every command here only reads information.
+ :facts [[:firmware "getprop ro.build.display.id"]
+         [:chipset "getprop ro.board.platform"]
+         [:model "getprop ro.product.model"]
+         [:android "getprop ro.build.version.release"]
+         [:security-patch "getprop ro.build.version.security_patch"]]
+
+ :indicators
+ [[:loader-package "pm path com.android.system.tracelog"]
+  [:loader-folder "ls -l /system/priv-app/nonpoisonous"]
+  [:loader-process "ps | grep -E 'tracelog|onego|gojia'"]
+  [:loader-alarm "dumpsys alarm | grep -E 'bingo|fjriememgy|tracelog'"]
+  [:adups-package "pm path com.adups.fota"]
+  [:srtd-socket "ls -l /dev/socket/srtserver"]
+  [:srtd-binary "ls -l /system/xbin/srtd"]
+  [:su-binary "ls -l /system/xbin/su"]
+  [:root-process "ps | grep -E 'srtd|daemonsu'"]]
+
+ :packages "pm list packages -f"}
