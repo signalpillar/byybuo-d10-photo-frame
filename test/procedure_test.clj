@@ -1,6 +1,7 @@
 #!/usr/bin/env bb
 (ns procedure-test
   (:require [backup]
+            [clock]
             [clojure.test :refer [deftest is run-tests]]
             [packages]
             [photos]
@@ -43,6 +44,13 @@
   (is (wifi/off? (wifi/parse-state "setting=0\r\nWi-Fi is disabled\r\n")))
   (is (not (wifi/off? (wifi/parse-state "setting=2\nWi-Fi is enabled\nwifi 1 1 1 1 x b S /system/bin/wpa_supplicant\n"))))
   (is (not (wifi/off? (wifi/parse-state nil))) "no answer from the frame"))
+
+(deftest clock-state
+  (let [state (clock/parse-state "epoch=1000 zone=Europe/London\r\n")]
+    (is (clock/correct? state 1003 "Europe/London"))
+    (is (not (clock/correct? state 1010 "Europe/London")))
+    (is (not (clock/correct? state 1000 "Europe/Paris")))
+    (is (not (clock/correct? (clock/parse-state nil) 1000 "Europe/London")) "no answer from the frame")))
 
 (let [{:keys [fail error]} (run-tests 'procedure-test)]
   (System/exit (if (zero? (+ fail error)) 0 1)))
