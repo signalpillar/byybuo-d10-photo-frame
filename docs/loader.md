@@ -16,6 +16,8 @@ First, [back up the frame](backup.md).
 ## 1. Disable the package
 
 This step first verifies the backup, and stops if the backup is not complete.
+Android writes the new setting to disk after some seconds.
+The step waits for that, because an earlier restart loses the setting.
 
 ```sh {"name":"loader-disable"}
 mise exec -- bb scripts/loader.clj disable

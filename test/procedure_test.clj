@@ -22,5 +22,10 @@
   (is (not (loader/safe? {:disabled? false :processes []})))
   (is (not (loader/safe? {:disabled? nil :processes nil})) "no answer from the frame"))
 
+(deftest loader-saved
+  (is (loader/saved? "<pkg name=\"com.android.system.tracelog\" stopped=\"true\" enabled=\"3\" />"))
+  (is (not (loader/saved? "<pkg name=\"com.other\" enabled=\"3\" />\n<pkg name=\"com.android.system.tracelog\" />")))
+  (is (not (loader/saved? nil))))
+
 (let [{:keys [fail error]} (run-tests 'procedure-test)]
   (System/exit (if (zero? (+ fail error)) 0 1)))

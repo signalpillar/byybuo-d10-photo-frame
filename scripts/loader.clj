@@ -32,11 +32,29 @@
     (println "OK: the loader is disabled and does not run.")
     (frame/fail "The loader is not confirmed as disabled.")))
 
+;; Android writes the package state to this file some seconds after the change.
+(def settings-file "/data/system/users/0/package-restrictions.xml")
+
+(defn saved?
+  "Return true if the settings file shows the package as disabled by the user (state 3)."
+  [text]
+  (boolean (some #(and (str/includes? % (str "name=\"" package "\"")) (str/includes? % "enabled=\"3\""))
+                 (str/split-lines (or text "")))))
+
+(defn wait-until-saved [device]
+  (loop [tries 30]
+    (cond
+      (saved? (frame/on-frame device (str "cat " settings-file)))
+      (do (frame/on-frame device "sync") (println "OK: the setting is on disk."))
+      (zero? tries) (frame/fail "The setting is not on disk. Do not restart the frame.")
+      :else (do (Thread/sleep 1000) (recur (dec tries))))))
+
 (defn disable []
   (backup/verify)
   (let [device (serial)]
     (println (frame/clean (frame/on-frame device (str "pm disable-user --user 0 " package))))
     (frame/on-frame device (str "am force-stop " package))
+    (wait-until-saved device)
     (status)))
 
 (defn enable []
