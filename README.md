@@ -97,4 +97,19 @@ mise exec -- bb scripts/frame.clj loader
 
 ## Results
 
-There is no result from the frame yet.
+**This frame has the reported adware loader.**
+The check ran on 29 December 2026 over USB, with read-only commands.
+
+| Item | Result |
+| --- | --- |
+| Firmware | `D10_Byybuo_Frameo1.27_202508211526_V1` |
+| Chipset | `sc8830` |
+| Android | 6.0, security patch 2016-05-01 |
+| Loader APK | Present, and its SHA-256 matches the report |
+| Loader processes | `com.android.system.tracelog` and `com.android.onego.w` are running |
+| `srtd` | Running as root, with a world-writable socket |
+| SuperSU | `su` is present and `daemonsu` is running |
+| Adups updater | Present in the package list. The `pm path` command did not finish. |
+
+The firmware is a different build from the build in the report.
+On this frame, ADB became ready without an extra app or a root command.
