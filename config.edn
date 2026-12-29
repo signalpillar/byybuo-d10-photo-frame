@@ -39,6 +39,11 @@
           "bluetooth" {:packages ["com.android.bluetooth" "com.android.bluetoothmidiservice"]
                        :processes "android.bluetooth"}}
 
+ ;; The Android SDK supplies d8 and android.jar. Its adb is not used.
+ :android {:sdk "android-sdk@23.0" :build-tools "36.0.0" :platform "android-36"}
+
+ :hotspot {:ssid "PhotoFrameTest" :seconds 90}
+
  :photos {:source "photos"
           :target "/sdcard/DCIM"
           :size "1280x800"

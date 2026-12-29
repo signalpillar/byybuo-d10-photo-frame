@@ -7,3 +7,5 @@ backup/
 # Your photos, and the smaller copies for the frame.
 photos/
 prepared/
+# Compiled Android code.
+build/

@@ -1,6 +1,7 @@
 [tools]
 babashka = "1.13.232"
 "aqua:runmedev/runme" = "3.17.8"
+java = "temurin-21.0.13+9.0.LTS"
 
 # The android-sdk package pins only the SDK installer, not adb.
 # This entry pins the adb archive itself, by version and by checksum.
