@@ -99,8 +99,22 @@ final class Server {
                 android.util.Log.e("PhotoFrame", "request", e);
                 text(out, 500, "The frame has an error");
             }
+            drain(s, in);
         } catch (IOException e) {
             android.util.Log.w("PhotoFrame", "connection: " + e.getMessage());
+        }
+    }
+
+    /** Read the rest of a refused upload. If not, the connection resets and the answer is lost. */
+    private static void drain(Socket s, InputStream in) throws IOException {
+        s.shutdownOutput();
+        s.setSoTimeout(3000);
+        byte[] buffer = new byte[65536];
+        long left = 2L * MAX_UPLOAD;
+        try {
+            for (int count; left > 0 && (count = in.read(buffer)) > 0; ) left -= count;
+        } catch (java.net.SocketTimeoutException ignored) {
+            // The client has the answer, and keeps the connection open.
         }
     }
 
