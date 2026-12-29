@@ -21,6 +21,8 @@ New photos come next in the slideshow.
 > [!TIP]
 > If the page does not open, turn mobile data and VPN off on your phone.
 
+<img src="docs/images/upload-page.png" alt="The upload page on a phone, with sample photos" width="280">
+
 ## Use the frame
 
 Touch the screen to open the panel.
