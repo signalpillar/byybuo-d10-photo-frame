@@ -32,8 +32,8 @@ import java.util.concurrent.Executors;
 
 /** The slideshow. A touch opens the panel for new photos. */
 public class SlideActivity extends Activity {
-    private static final long SLIDE_MS = 15000;
     private static final long PANEL_MS = 30000;
+    private static final long WAKE_MS = 120000;
     private static final int INK = Color.parseColor("#121212");
     private static final int MUTED = Color.parseColor("#57524A");
 
@@ -44,7 +44,12 @@ public class SlideActivity extends Activity {
     private ImageView front, back;
     private TextView message, title, status, wifiText, pageText;
     private ImageView wifiCode, pageCode;
-    private LinearLayout panel, codes;
+    private TextView clock;
+    private View night;
+    private long awakeUntil;
+    private LinearLayout panel, codes, options;
+    private volatile boolean restartOrder, showAgain;
+    private String current;
     private Button add, stop;
     private long panelUntil;
     private String shownPin = "";
@@ -52,13 +57,15 @@ public class SlideActivity extends Activity {
 
     private final Runnable slide = new Runnable() {
         @Override public void run() {
-            showNext();
-            handler.postDelayed(this, SLIDE_MS);
+            if (night.getVisibility() != View.VISIBLE) showNext();
+            handler.postDelayed(this, Options.slideMs(SlideActivity.this));
         }
     };
     private final Runnable tick = new Runnable() {
         @Override public void run() {
             refreshPanel();
+            refreshClock();
+            refreshNight();
             handler.postDelayed(this, 1000);
         }
     };
@@ -73,6 +80,10 @@ public class SlideActivity extends Activity {
         message = text(24, Color.WHITE, false);
         message.setGravity(Gravity.CENTER);
         root.addView(message, new FrameLayout.LayoutParams(-1, -1));
+        clock = text(56, Color.WHITE, false);
+        clock.setShadowLayer(8, 0, 2, Color.BLACK);
+        clock.setPadding(32, 16, 0, 0);
+        root.addView(clock, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.START));
         root.addView(panel(), new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM));
         root.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View view) {
@@ -80,6 +91,16 @@ public class SlideActivity extends Activity {
                 refreshPanel();
             }
         });
+        night = new View(this);
+        night.setBackgroundColor(Color.BLACK);
+        night.setVisibility(View.GONE);
+        night.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                awakeUntil = SystemClock.elapsedRealtime() + WAKE_MS;
+                refreshNight();
+            }
+        });
+        root.addView(night, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
         // A crash can leave the network on. Start in a known state.
         if (Session.state == Session.State.OFF) inBackground(new Runnable() {
@@ -136,6 +157,30 @@ public class SlideActivity extends Activity {
         pageText.setPadding(20, 20, 0, 0);
         panel.addView(codes);
 
+        options = new LinearLayout(this);
+        options.setOrientation(LinearLayout.VERTICAL);
+        options.setPadding(0, 12, 0, 12);
+        options.setVisibility(View.GONE);
+        for (final Options option : Options.values()) {
+            final Button row = button(option.text(this), null);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View view) {
+                    option.next(SlideActivity.this);
+                    row.setText(option.text(SlideActivity.this));
+                    panelUntil = SystemClock.elapsedRealtime() + PANEL_MS;
+                    if (option == Options.ORDER) restartOrder = true;
+                    refreshClock();
+                    if (option == Options.SIZE) { showAgain = true; restartSlides(); }
+                    else if (option == Options.TIME) {
+                        handler.removeCallbacks(slide);
+                        handler.postDelayed(slide, Options.slideMs(SlideActivity.this));
+                    }
+                }
+            });
+            options.addView(row, new LinearLayout.LayoutParams(520, -2));
+        }
+        panel.addView(options);
+
         LinearLayout buttons = new LinearLayout(this);
         add = button("Add photos", new View.OnClickListener() {
             @Override public void onClick(View view) {
@@ -159,6 +204,12 @@ public class SlideActivity extends Activity {
         buttons.addView(stop);
         buttons.addView(button("Next photo", new View.OnClickListener() {
             @Override public void onClick(View view) { restartSlides(); }
+        }));
+        buttons.addView(button("Settings", new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                options.setVisibility(options.getVisibility() == View.VISIBLE ? View.GONE : View.VISIBLE);
+                panelUntil = SystemClock.elapsedRealtime() + PANEL_MS;
+            }
         }));
         buttons.addView(button("Android settings", new View.OnClickListener() {
             @Override public void onClick(View view) { startActivity(new Intent(Settings.ACTION_SETTINGS)); }
@@ -189,8 +240,9 @@ public class SlideActivity extends Activity {
         boolean active = state == Session.State.ON || state == Session.State.STARTING;
         if (active) panelUntil = now + PANEL_MS;
         panel.setVisibility(now < panelUntil ? View.VISIBLE : View.GONE);
-        if (panel.getVisibility() != View.VISIBLE) return;
+        if (panel.getVisibility() != View.VISIBLE) { options.setVisibility(View.GONE); return; }
         boolean on = state == Session.State.ON;
+        if (on) options.setVisibility(View.GONE);
         add.setVisibility(state == Session.State.OFF || state == Session.State.FAILED ? View.VISIBLE : View.GONE);
         stop.setVisibility(on ? View.VISIBLE : View.GONE);
         codes.setVisibility(on ? View.VISIBLE : View.GONE);
@@ -216,6 +268,25 @@ public class SlideActivity extends Activity {
         else status.setText(count + " photos. Wi-Fi is off.");
     }
 
+    /** At night, show black at the lowest brightness. A touch wakes the screen for two minutes. */
+    private void refreshNight() {
+        long now = SystemClock.elapsedRealtime();
+        // Stay awake while a person uses the panel or uploads photos.
+        if (panel.getVisibility() == View.VISIBLE) awakeUntil = Math.max(awakeUntil, now + 10000);
+        boolean asleep = Options.night(this) && now >= awakeUntil;
+        if (asleep == (night.getVisibility() == View.VISIBLE)) return;
+        night.setVisibility(asleep ? View.VISIBLE : View.GONE);
+        WindowManager.LayoutParams window = getWindow().getAttributes();
+        window.screenBrightness = asleep ? 0f : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        getWindow().setAttributes(window);
+    }
+
+    private void refreshClock() {
+        boolean on = Options.CLOCK.get(this) == 1;
+        clock.setVisibility(on ? View.VISIBLE : View.GONE);
+        if (on) clock.setText(android.text.format.DateFormat.format("HH:mm", System.currentTimeMillis()));
+    }
+
     private static Bitmap code(String content) {
         try {
             BitMatrix matrix = new QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, 260, 260);
@@ -229,25 +300,37 @@ public class SlideActivity extends Activity {
         }
     }
 
-    /** Choose a random photo that was not shown in this round. New photos come first. */
+    private void order(List<String> names) {
+        queue.clear();
+        queue.addAll(Options.ORDER.get(this) == 1 ? Photos.newestFirst() : names);
+        if (Options.ORDER.get(this) == 0) Collections.shuffle(queue);
+    }
+
+    /** Choose the next photo that was not shown in this round. New photos come first. */
     private String choose() {
         List<String> names = Photos.names();
+        if (restartOrder) { restartOrder = false; order(names); }
         queue.retainAll(names);
         boolean first = known.isEmpty();
         List<String> added = new ArrayList<>();
         for (String name : names) if (known.add(name)) added.add(name);
         known.retainAll(names);
-        if (first) { queue.addAll(added); Collections.shuffle(queue); } else queue.addAll(0, added);
-        if (queue.isEmpty()) { queue.addAll(names); Collections.shuffle(queue); }
+        if (first) order(names); else { queue.removeAll(added); queue.addAll(0, added); }
+        if (queue.isEmpty()) order(names);
         return queue.isEmpty() ? null : queue.remove(0);
     }
 
     private void showNext() {
         worker.execute(new Runnable() {
             @Override public void run() {
-                final String name = choose();
+                boolean again = showAgain && Photos.find(current) != null;
+                showAgain = false;
+                final String name = again ? current : choose();
+                current = name;
                 File file = Photos.find(name);
-                final Bitmap bitmap = file == null ? null : Photos.load(file, Photos.WIDTH, Photos.HEIGHT);
+                Bitmap photo = file == null ? null : Photos.load(file, Photos.WIDTH, Photos.HEIGHT);
+                final Bitmap bitmap = photo == null ? null
+                        : Photos.frame(photo, Options.SIZE.get(SlideActivity.this));
                 if (bitmap == null && name != null) android.util.Log.w("PhotoFrame", "Cannot show " + name);
                 runOnUiThread(new Runnable() {
                     @Override public void run() { display(name, bitmap); }

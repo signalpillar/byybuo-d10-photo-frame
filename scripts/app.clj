@@ -64,7 +64,7 @@
 (defn install []
   (let [device (packages/serial)]
     (p/shell "adb" "-s" device "install" "-r" (str apk))
-    (println "OK: the app is on the frame. Frameo stays active.")))
+    (println "OK: the app is on the frame.")))
 
 (defn open []
   (println (packages/read-frame (packages/serial) (str "am start -n " package "/.SlideActivity"))))

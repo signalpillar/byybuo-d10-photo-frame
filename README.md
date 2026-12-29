@@ -57,5 +57,5 @@ mise exec -- bb scripts/frame.clj doctor
 The tests use fixtures, so they do not need the frame.
 
 ```sh {"name":"test"}
-mise exec -- bb test/frame_test.clj && mise exec -- bb test/procedure_test.clj
+mise exec -- bb test/frame_test.clj && mise exec -- bb test/procedure_test.clj && mise exec -- bb test/night_test.clj
 ```

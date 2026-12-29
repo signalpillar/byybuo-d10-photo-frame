@@ -72,6 +72,45 @@ final class Photos {
         return result;
     }
 
+    /** Draw the photo on a bitmap with the size of the screen. */
+    static Bitmap frame(Bitmap photo, int size) {
+        Bitmap screen = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(screen);
+        canvas.drawColor(Color.BLACK);
+        android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG);
+        if (size == Options.BLURRED) {
+            // Make the photo very small, then large again. This is a fast blur.
+            Bitmap small = Bitmap.createScaledBitmap(photo, 24, 15, true);
+            Bitmap medium = Bitmap.createScaledBitmap(small, 160, 100, true);
+            paint.setAlpha(140);
+            draw(canvas, medium, Math.max((float) WIDTH / medium.getWidth(), (float) HEIGHT / medium.getHeight()), paint);
+            paint.setAlpha(255);
+        }
+        float fit = Math.min((float) WIDTH / photo.getWidth(), (float) HEIGHT / photo.getHeight());
+        float fill = Math.max((float) WIDTH / photo.getWidth(), (float) HEIGHT / photo.getHeight());
+        draw(canvas, photo, size == Options.FILL ? fill : fit, paint);
+        return screen;
+    }
+
+    private static void draw(Canvas canvas, Bitmap bitmap, float scale, android.graphics.Paint paint) {
+        float width = bitmap.getWidth() * scale, height = bitmap.getHeight() * scale;
+        float left = (WIDTH - width) / 2, top = (HEIGHT - height) / 2;
+        canvas.drawBitmap(bitmap, null, new android.graphics.RectF(left, top, left + width, top + height), paint);
+    }
+
+    static List<String> newestFirst() {
+        final java.util.Map<String, Long> dates = new java.util.HashMap<>();
+        List<String> names = names();
+        for (String name : names) dates.put(name, new File(folder(), name).lastModified());
+        Collections.sort(names, new java.util.Comparator<String>() {
+            @Override public int compare(String a, String b) {
+                int order = dates.get(b).compareTo(dates.get(a));
+                return order != 0 ? order : b.compareTo(a);
+            }
+        });
+        return names;
+    }
+
     /** Make a new JPEG from the upload. The result has no metadata from the original. */
     static String save(File upload, String originalName) throws IOException {
         Bitmap decoded = load(upload, WIDTH, HEIGHT);
