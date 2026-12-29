@@ -2,3 +2,5 @@
 reports/
 # Files copied from the frame, such as the loader APK.
 pulled/
+# Partition images from the frame, about 1.9 GB.
+backup/
